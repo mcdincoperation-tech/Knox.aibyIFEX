@@ -1,0 +1,2528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knox.ai</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --text-primary: #f0f6fc;
+            --text-secondary: #7d8590;
+            --accent-primary: #238636;
+            --accent-secondary: #1f6feb;
+            --border-color: #30363d;
+            --hover-bg: #262c36;
+            --danger-color: #da3633;
+            --warning-color: #ffa657;
+            --purple: #8b5cf6;
+            --gold: #f59e0b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Loading Spinner Styles */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(13, 17, 23, 0.9);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid rgba(31, 111, 235, 0.2);
+    border-left: 4px solid #1f6feb;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+    color: #1f6feb;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-top: 1rem;
+    text-align: center;
+}
+
+        /* Corner Notification Card */
+        .corner-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #da3633, #b91c1c);
+            color: white;
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(218, 54, 51, 0.4);
+            z-index: 10000;
+            transform: translateX(400px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            max-width: 350px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .corner-notification.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .corner-notification.hide {
+            transform: translateX(400px);
+            opacity: 0;
+        }
+
+        .notification-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .notification-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .notification-icon {
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .notification-close {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.2s ease;
+        }
+
+        .notification-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .notification-message {
+            font-size: 0.875rem;
+            line-height: 1.5;
+            margin-bottom: 0.75rem;
+            opacity: 0.95;
+        }
+
+        .notification-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .notification-button {
+            padding: 0.375rem 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .notification-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .notification-button.primary {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .corner-notification {
+                top: 10px;
+                right: 10px;
+                left: 10px;
+                max-width: none;
+                transform: translateY(-100px);
+            }
+
+            .corner-notification.show {
+                transform: translateY(0);
+            }
+
+            .corner-notification.hide {
+                transform: translateY(-100px);
+            }
+        }
+
+        /* Authentication Screens */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+        }
+
+        .auth-form {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 400px;
+            margin: 1rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-logo {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-secondary);
+            box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .auth-button {
+            width: 100%;
+            padding: 0.875rem;
+            background: var(--accent-secondary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 1rem;
+        }
+
+        .auth-button:hover {
+            background: #1a7ef8;
+            transform: translateY(-1px);
+        }
+
+        .auth-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .auth-switch {
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .auth-switch a {
+            color: var(--accent-secondary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .auth-switch a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            background: rgba(218, 54, 51, 0.1);
+            border: 1px solid var(--danger-color);
+            color: var(--danger-color);
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .success-message {
+            background: rgba(35, 134, 54, 0.1);
+            border: 1px solid var(--accent-primary);
+            color: var(--accent-primary);
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+
+        /* Main Chat Interface */
+        .chat-container {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+            background: var(--bg-primary);
+        }
+
+        .chat-header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            min-height: 70px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        .model-selector {
+            position: relative;
+        }
+
+        .dropdown-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 140px;
+        }
+
+        .dropdown-toggle:hover {
+            background: var(--hover-bg);
+            border-color: var(--accent-secondary);
+        }
+
+        .dropdown-arrow {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.3s ease;
+            fill: var(--text-secondary);
+        }
+
+        .dropdown-toggle.active .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            min-width: 280px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            display: none;
+            overflow: hidden;
+        }
+
+        .dropdown-menu.visible {
+            display: block;
+            animation: slideDown 0.2s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .menu-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .menu-item:hover {
+            background: var(--hover-bg);
+        }
+
+        .menu-item-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .item-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .item-title {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .item-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .item-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.625rem;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .badge-new {
+            background: linear-gradient(135deg, #8b5cf6, #a855f7);
+            color: white;
+            box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+        }
+
+        .badge-pro {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            color: #000;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+        }
+
+        .pro-icon, .new-icon {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .new-chat-button {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.875rem;
+        }
+
+        .new-chat-button:hover {
+            background: var(--hover-bg);
+            border-color: var(--accent-secondary);
+            transform: translateY(-1px);
+        }
+
+        .new-chat-icon {
+            width: 16px;
+            height: 16px;
+            fill: var(--text-primary);
+        }
+
+        .user-menu {
+            position: relative;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .user-avatar:hover {
+            background: #1a7ef8;
+            transform: scale(1.05);
+        }
+
+        .user-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 250px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            display: none;
+            overflow: hidden;
+        }
+
+        .user-dropdown.visible {
+            display: block;
+            animation: slideDown 0.2s ease;
+        }
+
+        .user-info {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .user-email {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .user-plan {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .usage-info {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .usage-title {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .usage-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-primary);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .usage-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            transition: width 0.3s ease;
+        }
+
+        .usage-text {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .reset-timer {
+            font-size: 0.75rem;
+            color: var(--warning-color);
+            margin-top: 0.25rem;
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .dropdown-item:hover {
+            background: var(--hover-bg);
+        }
+
+        .dropdown-item.logout {
+            color: var(--danger-color);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .message-counter {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .message-counter.warning {
+            background: var(--warning-color);
+            color: var(--bg-primary);
+            animation: warningPulse 1s infinite;
+        }
+
+        .message-counter.exceeded {
+            background: var(--danger-color);
+            color: white;
+            animation: exceededPulse 1s infinite;
+        }
+
+        @keyframes warningPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes exceededPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            background: var(--bg-primary);
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            word-wrap: break-word;
+            animation: slideIn 0.3s ease-out;
+            line-height: 1.6;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background: var(--accent-secondary);
+            color: white;
+            margin-left: auto;
+        }
+
+        .ai-message {
+            align-self: flex-start;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .limit-reached-message {
+    align-self: center;
+    background: linear-gradient(135deg, rgba(218, 54, 51, 0.15), rgba(218, 54, 51, 0.05)) !important;
+    border: 2px solid var(--danger-color) !important;
+    color: var(--danger-color);
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(218, 54, 51, 0.3) !important;
+    animation: limitReachedPulse 1.5s infinite !important;
+}
+
+@keyframes limitReachedPulse {
+    0%, 100% { 
+        opacity: 1; 
+        transform: scale(1);
+        box-shadow: 0 4px 12px rgba(218, 54, 51, 0.3);
+    }
+    50% { 
+        opacity: 0.9; 
+        transform: scale(1.02);
+        box-shadow: 0 6px 16px rgba(218, 54, 51, 0.4);
+    }
+
+        }
+
+        @keyframes limitReachedPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            max-width: 80px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.2em;
+            background-color: var(--accent-secondary);
+            margin-left: 2px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .math-result {
+            background: linear-gradient(135deg, var(--accent-primary), #2ea043);
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-top: 0.75rem;
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+            font-weight: 600;
+        }
+
+        .math-expression {
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+            background: var(--bg-tertiary);
+            color: var(--accent-secondary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .chat-input-container {
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .quick-action {
+            padding: 0.5rem 1rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .quick-action:hover {
+            background: var(--hover-bg);
+            border-color: var(--accent-secondary);
+            transform: translateY(-1px);
+        }
+
+        .quick-action.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .quick-action.disabled:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--border-color);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            min-height: 50px;
+            max-height: 120px;
+            padding: 0.875rem 1rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            resize: none;
+            font-family: inherit;
+            font-size: 1rem;
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .chat-input:focus {
+            border-color: var(--accent-secondary);
+            box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.1);
+        }
+
+        .chat-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .chat-input:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .send-button {
+            width: 50px;
+            height: 50px;
+            background: var(--accent-secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .send-button:hover:not(:disabled) {
+            background: #1a7ef8;
+            transform: scale(1.05);
+        }
+
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            background: var(--text-secondary);
+        }
+
+        .pause-button {
+            background: var(--danger-color);
+            animation: pulseRed 1s infinite;
+        }
+
+        @keyframes pulseRed {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .auth-form {
+                margin: 1rem;
+                padding: 1.5rem;
+                max-width: 90vw;
+            }
+
+            .auth-title {
+                font-size: 1.25rem;
+            }
+
+            .form-input, .auth-button {
+                font-size: 16px; /* Prevents iOS zoom */
+                padding: 1rem;
+            }
+
+            .chat-header {
+                padding: 0.75rem;
+                flex-direction: column;
+                gap: 0.75rem;
+                min-height: auto;
+            }
+
+            .header-left {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .logo {
+                font-size: 1.25rem;
+            }
+
+            .dropdown-toggle {
+                min-width: 100px;
+                padding: 0.5rem 0.75rem;
+                font-size: 0.875rem;
+            }
+
+            .dropdown-menu {
+                min-width: 90vw;
+                max-width: 320px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
+            .user-dropdown {
+                min-width: 90vw;
+                max-width: 280px;
+                right: 0.5rem;
+            }
+
+            .user-avatar {
+                width: 40px;
+                height: 40px;
+                font-size: 0.875rem;
+            }
+
+            .message-counter {
+                font-size: 0.8rem;
+                padding: 0.5rem 0.875rem;
+            }
+
+            .status-indicator {
+                font-size: 0.8rem;
+            }
+
+            .new-chat-button {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.8rem;
+            }
+
+            .chat-messages {
+                padding: 0.75rem;
+                gap: 0.75rem;
+            }
+
+            .message {
+                max-width: 90%;
+                padding: 1rem;
+                font-size: 0.95rem;
+            }
+
+            .chat-input-container {
+                padding: 1rem;
+            }
+
+            .quick-actions {
+                gap: 0.5rem;
+                margin-bottom: 1rem;
+            }
+
+            .quick-action {
+                font-size: 0.8rem;
+                padding: 0.5rem 0.875rem;
+                min-height: 36px; /* Touch-friendly */
+            }
+
+            .chat-input {
+                font-size: 16px; /* Prevents iOS zoom */
+                padding: 0.875rem 1rem;
+                min-height: 48px; /* Touch-friendly */
+            }
+
+            .send-button {
+                width: 48px;
+                height: 48px;
+                font-size: 16px;
+            }
+
+            .item-badge {
+                font-size: 0.65rem;
+                padding: 0.25rem 0.5rem;
+            }
+
+            .menu-item {
+                padding: 1rem;
+            }
+
+            .dropdown-item {
+                padding: 1rem;
+                min-height: 48px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .chat-header {
+                padding: 0.5rem;
+            }
+
+            .header-left {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.375rem;
+            }
+
+            .header-right {
+                gap: 0.5rem;
+            }
+
+            .quick-actions {
+                display: none;
+            }
+
+            .chat-input {
+                font-size: 16px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+
+        .message strong {
+            color: var(--accent-primary);
+        }
+
+        .ai-message a {
+            color: var(--accent-secondary);
+            text-decoration: none;
+        }
+
+        .ai-message a:hover {
+            text-decoration: underline;
+        }
+
+        .chat-input:focus,
+        .send-button:focus,
+        .dropdown-toggle:focus {
+            outline: 2px solid var(--accent-secondary);
+            outline-offset: 2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Sinhala Language Support */
+        .sinhala-text {
+            font-family: 'Noto Sans Sinhala', 'Iskoola Pota', 'FMAbhaya', sans-serif;
+            line-height: 1.8;
+        }
+
+        /* Language indicator */
+        .language-indicator {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-bottom: 0.5rem;
+            border: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Corner Notification Card -->
+    <div class="corner-notification" id="cornerNotification">
+        <div class="notification-header">
+            <div class="notification-title">
+                <div class="notification-icon">!</div>
+                <span>Message Limit Reached</span>
+            </div>
+            <button class="notification-close" onclick="hideCornerNotification()">×</button>
+        </div>
+        <div class="notification-message" id="notificationMessage">
+            You've used all 10 messages for the I FEX 1.5 model. Switch models or wait for reset.
+        </div>
+        <div class="notification-actions">
+            <button class="notification-button primary" onclick="switchToOtherModel()">Switch Model</button>
+            <button class="notification-button" onclick="hideCornerNotification()">Dismiss</button>
+        </div>
+    </div>
+
+    <!-- Authentication Container -->
+    <div class="auth-container" id="authContainer">
+        <!-- Sign Up Form -->
+        <div class="auth-form" id="signupForm">
+            <div class="auth-header">
+                <div class="auth-logo">🤖</div>
+                <h1 class="auth-title">Welcome to Knox.ai</h1>
+                <p class="auth-subtitle">Create your account to get started</p>
+            </div>
+
+            <!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div style="display: flex; flex-direction: column; align-items: center;">
+        <div class="loading-spinner"></div>
+        <div class="loading-text" id="loadingText">Loading...</div>
+    </div>
+</div>
+            
+            <div id="signupError" class="error-message" style="display: none;"></div>
+            <div id="signupSuccess" class="success-message" style="display: none;"></div>
+            
+            <form id="signupFormElement">
+                <div class="form-group">
+                    <label class="form-label" for="signupName">Full Name</label>
+                    <input type="text" id="signupName" class="form-input" placeholder="Enter your full name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="signupEmail">Email Address</label>
+                    <input type="email" id="signupEmail" class="form-input" placeholder="Enter your email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="signupPassword">Password</label>
+                    <input type="password" id="signupPassword" class="form-input" placeholder="Create a password" required>
+                </div>
+                
+                <button type="submit" class="auth-button">Create Account</button>
+            </form>
+            
+            <div class="auth-switch">
+                Already have an account? <a href="#" onclick="showLogin()">Sign in</a>
+            </div>
+        </div>
+
+        <!-- Login Form -->
+        <div class="auth-form" id="loginForm" style="display: none;">
+            <div class="auth-header">
+                <div class="auth-logo">🤖</div>
+                <h1 class="auth-title">Welcome back</h1>
+                <p class="auth-subtitle">Sign in to your Knox.ai account</p>
+            </div>
+            
+            <div id="loginError" class="error-message" style="display: none;"></div>
+            
+            <form id="loginFormElement">
+                <div class="form-group">
+                    <label class="form-label" for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" class="form-input" placeholder="Enter your email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" class="form-input" placeholder="Enter your password" required>
+                </div>
+                
+                <button type="submit" class="auth-button">Sign In</button>
+            </form>
+            
+            <div class="auth-switch">
+                Don't have an account? <a href="#" onclick="showSignup()">Sign up</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Chat Interface -->
+    <div class="chat-container" id="chatContainer">
+        <div class="chat-header">
+            <div class="header-left">
+                <div class="logo">🤖 Knox.ai</div>
+                <div class="model-selector">
+                    <div class="dropdown-toggle" id="dropdown-toggle">
+                        <div class="selected-text">I FEX 1.5</div>
+                        <svg class="dropdown-arrow" width="16" height="16" viewBox="0 0 24 24">
+                            <path d="M7 10L12 15L17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="dropdown-menu" id="dropdown-menu">
+                        <div class="menu-item" data-value="flash" data-limit="10">
+                            <div class="menu-item-content">
+                                <div class="item-info">
+                                    <div class="item-title">Fast all-around help</div>
+                                    <div class="item-subtitle">I FEX 1.5</div>
+                                </div>
+                                <div class="item-badge badge-new">
+                                    <svg class="new-icon" viewBox="0 0 24 24" fill="none">
+                                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    New
+                                </div>
+                            </div>
+                        </div>
+                        <div class="menu-item" data-value="pro" data-limit="5">
+                            <div class="menu-item-content">
+                                <div class="item-info">
+                                    <div class="item-title">Best for high powered processes</div>
+                                    <div class="item-subtitle">I FEX 2.0</div>
+                                </div>
+                                <div class="item-badge badge-pro">
+                                    <svg class="pro-icon" viewBox="0 0 24 24" fill="none">
+                                        <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    Pro
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <button class="new-chat-button" onclick="startNewChat()">
+                    <svg class="new-chat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                    New Chat
+                </button>
+                <div class="message-counter" id="messageCounter">0/10</div>
+                <div class="user-menu">
+                    <div class="user-avatar" id="userAvatar" onclick="toggleUserMenu()"></div>
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="user-info">
+                            <div class="user-email" id="userEmail"></div>
+                            <div class="user-plan">Fremium plan</div>
+                        </div>
+                        <div class="usage-info">
+                            <div class="usage-title">Message Usage</div>
+                            <div class="usage-bar">
+                                <div class="usage-fill" id="usageFill"></div>
+                            </div>
+                            <div class="usage-text" id="usageText">0 of 10 messages used</div>
+                            <div class="reset-timer" id="resetTimer" style="display: none;"></div>
+                        </div>
+                        <div class="dropdown-item" onclick="showAccountSettings()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1 1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.07a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" stroke="currentColor" stroke-width="2"/>
+                            </svg>
+                            Account Settings
+                        </div>
+                        <div class="dropdown-item" onclick="showUsageDetails()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                <path d="M9 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M9 11V5a2 2 0 1 1 4 0v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Usage Details
+                        </div>
+                        <div class="dropdown-item logout" onclick="logout()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <polyline points="16,17 21,12 16,7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <line x1="21" y1="12" x2="9" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Sign Out
+                        </div>
+                    </div>
+                </div>
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span>Online</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="message ai-message">
+                <div class="message-content">
+                    Hello! I'm your advanced AI assistant with comprehensive knowledge across many fields. You have 10 messages available with your current model.<br><br>
+                    I can help you with:<br><br>
+                    • <strong>Mathematics:</strong> Complex calculations, algebra, calculus, statistics<br>
+                    • <strong>Science:</strong> Physics, chemistry, biology, astronomy<br>
+                    • <strong>Movies & Entertainment:</strong> Films, recommendations, analysis<br>
+                    • <strong>History:</strong> World history, civilizations, historical figures<br>
+                    • <strong>Technology:</strong> Programming, AI, computers, software<br>
+                    • <strong>Sinhala Language:</strong> සිංහල භාෂාවෙන් ප්‍රශ්න ඇසීමට හැකියාව<br><br>
+                    Try asking me anything in English or Sinhala! I'll provide detailed answers with realistic typing animations!
+                </div>
+            </div>
+        </div>
+
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        </div>
+
+        <div class="chat-input-container">
+            <div class="quick-actions" id="quickActions">
+                <div class="quick-action" onclick="insertQuickAction('Explain quantum mechanics in detail')">Quantum Mechanics</div>
+                <div class="quick-action" onclick="insertQuickAction('Tell me about artificial intelligence')">AI & Technology</div>
+                <div class="quick-action" onclick="insertQuickAction('What is 25 × 16 + 340?')">Math Problem</div>
+                <div class="quick-action" onclick="insertQuickAction('History of World War II')">WWII History</div>
+                <div class="quick-action" onclick="insertQuickAction('Best sci-fi movies of all time')">Sci-Fi Movies</div>
+                <div class="quick-action" onclick="insertQuickAction('ක්වොන්ටම් යාන්ත්‍රික විද්‍යාව ගැන පැහැදිලි කරන්න')">සිංහල - ක්වොන්ටම්</div>
+            </div>
+            <div class="input-wrapper">
+                <textarea 
+                    id="chatInput" 
+                    class="chat-input" 
+                    placeholder="Ask me anything in English or Sinhala... You have messages remaining!"
+                    rows="1"
+                ></textarea>
+                <button id="sendButton" class="send-button">
+                    ➤
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // User Management System
+        class UserManager {
+            constructor() {
+                this.users = this.loadUsers();
+                this.currentUser = this.loadCurrentUser();
+            }
+
+            loadUsers() {
+                const stored = localStorage.getItem('knox_users');
+                return stored ? JSON.parse(stored) : {};
+            }
+
+            saveUsers() {
+                localStorage.setItem('knox_users', JSON.stringify(this.users));
+            }
+
+            loadCurrentUser() {
+                const stored = localStorage.getItem('knox_current_user');
+                return stored ? JSON.parse(stored) : null;
+            }
+
+            saveCurrentUser(user) {
+                localStorage.setItem('knox_current_user', JSON.stringify(user));
+                this.currentUser = user;
+            }
+
+            signup(name, email, password) {
+                if (this.users[email]) {
+                    throw new Error('Account with this email already exists');
+                }
+
+                const user = {
+                    name,
+                    email,
+                    password, // In real app, this would be hashed
+                    createdAt: Date.now(),
+                    messageUsage: {
+                        flash: { count: 0, lastReset: Date.now() },
+                        pro: { count: 0, lastReset: Date.now() }
+                    },
+                    currentModel: 'flash'
+                };
+
+                this.users[email] = user;
+                this.saveUsers();
+                return user;
+            }
+
+            login(email, password) {
+                const user = this.users[email];
+                if (!user || user.password !== password) {
+                    throw new Error('Invalid email or password');
+                }
+
+                // Check and reset limits if 2 hours have passed
+                this.checkAndResetLimits(user);
+                this.saveUsers();
+                
+                return user;
+            }
+
+            checkAndResetLimits(user) {
+                const now = Date.now();
+                const twoHours = 2 * 60 * 60 * 1000; // 2 hours in milliseconds
+
+                ['flash', 'pro'].forEach(model => {
+                    if (now - user.messageUsage[model].lastReset >= twoHours) {
+                        user.messageUsage[model].count = 0;
+                        user.messageUsage[model].lastReset = now;
+                    }
+                });
+            }
+
+            updateMessageCount(model) {
+                if (this.currentUser) {
+                    this.currentUser.messageUsage[model].count++;
+                    this.users[this.currentUser.email] = this.currentUser;
+                    this.saveUsers();
+                    this.saveCurrentUser(this.currentUser);
+                }
+            }
+
+            getTimeToReset(model) {
+                if (!this.currentUser) return null;
+                
+                const now = Date.now();
+                const twoHours = 2 * 60 * 60 * 1000;
+                const lastReset = this.currentUser.messageUsage[model].lastReset;
+                const timeElapsed = now - lastReset;
+                const timeRemaining = twoHours - timeElapsed;
+                
+                if (timeRemaining <= 0) return null;
+                
+                const hours = Math.floor(timeRemaining / (60 * 60 * 1000));
+                const minutes = Math.floor((timeRemaining % (60 * 60 * 1000)) / (60 * 1000));
+                
+                return `${hours}h ${minutes}m`;
+            }
+
+            logout() {
+                localStorage.removeItem('knox_current_user');
+                this.currentUser = null;
+            }
+
+            getCurrentUserInitials() {
+                if (!this.currentUser) return '';
+                return this.currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase();
+            }
+        }
+
+        // Initialize user manager
+        const userManager = new UserManager();
+
+        // Enhanced knowledge base with Sinhala language support
+        const knowledgeBase = {
+            english: {
+                science: {
+                    'quantum mechanics': `🔬 **Quantum Mechanics** - The branch of physics describing matter and energy behavior at atomic and subatomic scales.<br><br><strong>Key Principles:</strong><br><br><strong>1. Wave-Particle Duality:</strong> All matter exhibits both wave and particle properties.<br><br><strong>2. Uncertainty Principle:</strong> You cannot simultaneously know a particle's exact position and momentum with perfect precision.<br><br><strong>3. Superposition:</strong> Particles exist in multiple states simultaneously until observed.<br><br><strong>4. Quantum Entanglement:</strong> Particles can be mysteriously connected, instantly affecting each other regardless of distance.<br><br><strong>Applications:</strong><br>• Lasers and LED technology<br>• MRI machines in medicine<br>• Computer processors<br>• Quantum computers (developing)<br>• GPS satellite precision`,
+
+                    'artificial intelligence': `🤖 **Artificial Intelligence** - Computer systems performing tasks requiring human intelligence.<br><br><strong>Types of AI:</strong><br><br><strong>1. Narrow AI (ANI):</strong> Specialized systems for specific tasks<br>• Image recognition<br>• Natural language processing<br>• Game playing (Chess, Go)<br>• Recommendation systems<br><br><strong>2. General AI (AGI):</strong> Hypothetical AI matching human abilities<br><br><strong>3. Superintelligence (ASI):</strong> AI surpassing human intelligence<br><br><strong>Machine Learning:</strong><br>• **Supervised Learning:** Training with labeled examples<br>• **Unsupervised Learning:** Finding patterns in data<br>• **Reinforcement Learning:** Learning through trial and error<br><br><strong>Applications:</strong> Autonomous vehicles, medical diagnosis, financial trading, content creation, scientific research acceleration.`,
+
+                    'biodiversity': `🌱 **Biodiversity** - The variety of life on Earth across all levels of biological organization.<br><br><strong>Components:</strong><br><br>• **Animals:** 2.5 million insect species, 40,000+ plant species, 2,200+ fish species<br>• **Indigenous peoples:** 400+ tribes, many uncontacted<br>• **Medicinal plants:** 25% of modern medicines derived from rainforest plants<br><br><strong>Levels:</strong><br>• **Genetic diversity:** Variation within species<br>• **Species diversity:** Number of different species<br>• **Ecosystem diversity:** Variety of habitats and communities<br><br><strong>Threats:</strong><br>• Habitat destruction<br>• Climate change<br>• Pollution<br>• Overexploitation<br>• Invasive species<br><br><strong>Importance:</strong> Ecosystem services, food security, medicine, climate regulation, cultural value.`
+                },
+
+                history: {
+                    'world war 2': `⚔️ **World War II (1939-1945)** - The deadliest conflict in human history.<br><br><strong>Key Events:</strong><br><br><strong>1939:</strong> Germany invades Poland, Britain and France declare war<br><br><strong>1941:</strong><br>• Germany invades Soviet Union<br>• Pearl Harbor attack brings US into war<br><br><strong>1942:</strong><br>• Battle of Stalingrad begins<br>• Battle of Midway - US naval victory<br><br><strong>1944:</strong><br>• D-Day Normandy invasion<br>• Soviet offensives liberate Eastern Europe<br><br><strong>1945:</strong><br>• Germany surrenders (May 8)<br>• Atomic bombs on Japan<br>• Japan surrenders (August 15)<br><br><strong>Aftermath:</strong> 70-85 million deaths, United Nations formation, Cold War begins.`
+                }
+            },
+
+            sinhala: {
+                science: {
+                    'ක්වොන්ටම් යාන්ත්‍රික විද්‍යාව': `🔬 **ක්වොන්ටම් යාන්ත්‍රික විද්‍යාව** - පරමාණුක හා උප-පරමාණුක පරිමාණයේ පදාර්ථ හා ශක්ති හැසිරීම විස්තර කරන භෞතික විද්‍යා ශාඛාවයි.<br><br><div class="sinhala-text"><strong>ප්‍රධාන මූලධර්ම:</strong><br><br><strong>1. තරංග-කණ ද්විත්වතාවය:</strong> සියලු පදාර්ථ තරංග හා කණ ගුණ ප්‍රදර්ශනය කරයි.<br><br><strong>2. අනිශ්චිතතා මූලධර්මය:</strong> කණයක නිශ්චිත ස්ථානය හා ගම්‍යතාව එකම කාලයේ නිශ්චිත ලෙස දැනගත නොහැක.<br><br><strong>3. අධිස්ථාපනය:</strong> නිරීක්ෂණයට ලක් කරන තෙක් කණ එකම වේලාවේ විවිධ තත්වයන්හි පවතී.<br><br><strong>4. ක්වොන්ටම් ගැටගැසීම:</strong> කණ අදුරු ලෙස සම්බන්ධ වී දුරතුව නොසලකා එකිනෙකාට ක්ෂණිකව බලපායි.<br><br><strong>යෙදුම්:</strong><br>• ලේසර් හා LED තාක්ෂණය<br>• වෛද්‍ය MRI යන්ත්‍ර<br>• පරිගණක ප්‍රොසේසර<br>• ක්වොන්ටම් පරිගණක (සංවර්ධනය වෙමින්)<br>• GPS චන්ද්‍රිකා නිරවද්‍යතාවය</div>`,
+
+                    'කෘත්‍රිම බුද්ධිය': `🤖 **කෘත්‍රිම බුද්ධිය** - මානව බුද්ධියේ අවශ්‍යතා වන කාර්ය සිදු කරන පරිගණක පද්ධති.<br><br><div class="sinhala-text"><strong>AI වර්ග:</strong><br><br><strong>1. සීමිත AI (ANI):</strong> නිශ්චිත කාර්යයන් සඳහා විශේෂිත පද්ධති<br>• පිංතුර හඳුනාගැනීම<br>• ස්වභාවික භාෂා සැකසුම<br>• ක්‍රීඩා (චෙස්, ගෝ)<br>• නිර්දේශ පද්ධති<br><br><strong>2. සාමාන්‍ය AI (AGI):</strong> මානව හැකියාවන්ට සමාන අනුමානික AI<br><br><strong>3. සුපිරි බුද්ධිය (ASI):</strong> මානව බුද්ධිය ඉක්මවන AI<br><br><strong>යන්ත්‍ර ඉගෙනීම:</strong><br>• **අධීක්ෂණ ඉගෙනීම:** ලේබල් කළ උදාහරණ සමඟ පුහුණුව<br>• **අනධීක්ෂණ ඉගෙනීම:** දත්තවල රටා සොයාගැනීම<br>• **ශක්තිමත් ඉගෙනීම:** අත්හදා බැලීම් හරහා ඉගෙනීම<br><br><strong>යෙදුම්:</strong> ස්වයං ක්‍රියාකාරී වාහන, වෛද්‍ය රෝග විනිශ්චය, මූල්‍ය වෙළඳාම, අන්තර්ගත නිර්මාණය, විද්‍යාත්මක පර්යේෂණ වේගවත් කිරීම.</div>`,
+
+                    'ජෛව විවිධත්වය': `🌱 **ජෛව විවිධත්වය** - ජීව විද්‍යාත්මක සංවිධානයේ සියලු මට්ටම්වල පෘථිවියේ ජීවයේ විවිධත්වයයි.<br><br><div class="sinhala-text"><strong>සංරචක:</strong><br><br>• **සතුන්:** කෘමි විශේෂ මිලියන 2.5ක්, ශාක විශේෂ 40,000+, මත්ස්‍ය විශේෂ 2,200+<br>• **ස්වදේශික ජනතාව:** ගෝත්‍ර 400+, බොහෝ සම්බන්ධතා නොමැති<br>• **වෛද්‍ය ශාක:** නවීන ඖෂධවලින් 25%ක් වර්ෂාරණ්‍ය ශාකවලින් ලබා ගන්නා ලද<br><br><strong>මට්ටම්:</strong><br>• **ජාන විවිධත්වය:** විශේෂ තුළ වෙනස්කම්<br>• **විශේෂ විවිධත්වය:** විවිධ විශේෂ සංඛ්‍යාව<br>• **පරිසර පද්ධති විවිධත්වය:** වාසස්ථාන හා ප්‍රජා විවිධත්වය<br><br><strong>තර්ජන:</strong><br>• වාසස්ථාන විනාශය<br>• දේශගුණ වෙනස්වීම<br>• දූෂණය<br>• අධික ක්‍රියාකාරීත්වය<br>• ආක්‍රමණික විශේෂ<br><br><strong>වැදගත්කම:</strong> පරිසර පද්ධති සේවා, ආහාර ආරක්ෂාව, වෛද්‍ය විද්‍යාව, දේශගුණ නියාමනය, සංස්කෘතික වටිනාකම.</div>`
+                },
+
+                history: {
+                    'දෙවන ලෝක යුද්ධය': `⚔️ **දෙවන ලෝක යුද්ධය (1939-1945)** - මානව ඉතිහාසයේ මරණීයම ගැටුමයි.<br><br><div class="sinhala-text"><strong>ප්‍රධාන සිදුවීම්:</strong><br><br><strong>1939:</strong> ජර්මනිය පෝලන්තයට ආක්‍රමණය, බ්‍රිතාන්‍යය හා ප්‍රංශය යුද්ධය ප්‍රකාශ කරයි<br><br><strong>1941:</strong><br>• ජර්මනිය සෝවියට් සංගමයට ආක්‍රමණය<br>• පර්ල් හාබර් ප්‍රහාරය ඇමරිකාව යුද්ධයට ගෙන එයි<br><br><strong>1942:</strong><br>• ස්ටැලින්ග්‍රෑඩ් සටන ආරම්භය<br>• මිඩ්වේ සටන - ඇමරිකානු නාවික ජයග්‍රහණය<br><br><strong>1944:</strong><br>• ඩී-ඩේ නෝර්මන්ඩි ආක්‍රමණය<br>• සෝවියට් ප්‍රහාර නැගෙනහිර යුරෝපය මුදවයි<br><br><strong>1945:</strong><br>• ජර්මනිය යටත් වෙයි (මැයි 8)<br>• ජපානයට පරමාණු බෝම්බ<br>• ජපානය යටත් වෙයි (අගෝස්තු 15)<br><br><strong>ප්‍රතිඵල:</strong> මරණ මිලියන 70-85, එක්සත් ජාතීන්ගේ සංගමය පිහිටුවීම, සීතල යුද්ධය ආරම්භය.</div>`,
+
+                    'ශ්‍රී ලංකා ඉතිහාසය': `🇱🇰 **ශ්‍රී ලංකා ඉතිහාසය** - දහස් වර්ෂ 2500කට අධික කාලයක් පුරා විහිදුණු සමෘද්ධ ඉතිහාසයක්.<br><br><div class="sinhala-text"><strong>පුරාණ කාලය:</strong><br><br><strong>ක්‍රි.පූ. 543:</strong> විජය රජතුමා ශ්‍රී ලංකාවට පැමිණීම<br><strong>ක්‍රි.පූ. 377-307:</strong> පණ්ඩුකාභය රජතුමාගේ පාලනය<br><strong>ක්‍රි.පූ. 247:</strong> බෞද්ධ ධර්මය ශ්‍රී ලංකාවට පැමිණීම<br><br><strong>මධ්‍යතන කාලය:</strong><br><br><strong>ක්‍රි.ව. 161-137:</strong> දුටුගැමුණු රජතුමාගේ පාලනය<br><strong>ක්‍රි.ව. 459-477:</strong> කස්සප රජතුමා සිගිරිය ගොඩනැගීම<br><strong>ක්‍රි.ව. 993-1018:</strong> රාජරාජ චෝල ආක්‍රමණය<br><br><strong>කේන්ද්‍ර කන්දුරු කාලය:</strong><br><br><strong>1469-1511:</strong> පරාක්‍රමබාහු VI පාලනය<br><strong>1505:</strong> පෘතුගීසිවරුන්ගේ පැමිණීම<br><strong>1658:</strong> ලන්දේසිවරුන්ගේ පාලනය<br><strong>1796:</strong> බ්‍රිතාන්‍ය පාලනය ආරම්භය<br><br><strong>නවීන කාලය:</strong><br><br><strong>1948:</strong> නිදහස ලබා ගැනීම<br><strong>1972:</strong> ශ්‍රී ලංකා ජනරජය බවට පත්වීම<br><strong>1978:</strong> ශ්‍රී ලංකා ප්‍රජාතාන්ත්‍රික සමාජවාදී ජනරජය</div>`
+                },
+
+                culture: {
+                    'සිංහල සංස්කෘතිය': `🎭 **සිංහල සංස්කෘතිය** - ශ්‍රී ලංකාවේ සිංහල ජනතාවගේ පොහොසත් සංස්කෘතික උරුමයයි.<br><br><div class="sinhala-text"><strong>ධර්මය හා දර්ශනය:</strong><br><br>• **ත්‍රිරත්නය:** බුදුන්, ධර්මය, සංඝයා<br>• **පන්සිල:** පහ නිතිතාවක් (අහිංසාව, සැරෙන්න නොකිරීම, අසදාචාරයෙන් වැළකෙනවා, ව්‍යාජ කතා නොකිරීම, මත් පැන් නොබීම)<br>• **කර්මය සහ නැවත ජන්මය:** ක්‍රියාවලට ප්‍රතිකාර<br><br><strong>කලාව හා සාහිත්‍යය:</strong><br><br>• **සිගිරිය සුන්දරියන්:** ලෝක ප්‍රසිද්ධ සිතුවම්<br>• **ගජමාන කූලය:** ප්‍රකල්පිත ගද්‍ය කෘතිය<br>• **මහාවංශය:** ඓතිහාසික වර්තමාන පත්‍ර<br>• **කන්ද උඩරට නර්තන:** සාම්ප්‍රදායික නර්තන ශෛලිය<br><br><strong>උත්සව හා සැමරුම්:</strong><br><br>• **සිංහල අවුරුදු:** නව වර්ෂ සැමරුම (අප්‍රේල්)<br>• **වෙසක් මංගල්‍යය:** බුදු පූර්ණිමාව<br>• **පෝය දින:** මාසික ධර්ම දින<br>• **දලදා මාලිගාවේ පෙරහැර:** පුණ්‍ය සමාගම<br><br><strong>ආහාර සම්ප්‍රදාය:</strong><br><br>• **කිරි බත්:** අසිරිමත් කෑම<br>• **කොකිස්:** පොල් පැණි කේක්<br>• **ලම්ප්‍රයිස්:** ලන්දේසි සම්ප්‍රදායික කෑම<br>• **කරපිංචා:** සාම්ප්‍රදායික කර්රිවල කොළ</div>`
+                    
+                }
+
+              
+            }
+        };
+
+        let conversationHistory = [];
+        let isTyping = false;
+        let isPaused = false;
+        let currentTypingTimeout = null;
+        let currentModel = 'flash';
+        let resetTimerInterval = null;
+
+        // Language detection function
+        function detectLanguage(text) {
+            // Simple Sinhala detection based on Unicode range
+            const sinhalaPattern = /[\u0D80-\u0DFF]/;
+            return sinhalaPattern.test(text) ? 'sinhala' : 'english';
+        }
+
+        // New Chat function
+        function startNewChat() {
+            // Clear chat messages except the initial welcome message
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = `
+                <div class="message ai-message">
+                    <div class="message-content">
+                        Hello! I'm your advanced AI assistant with comprehensive knowledge across many fields. You have ${getAvailableMessages()} messages available with your current model.<br><br>
+                        I can help you with:<br><br>
+                        • <strong>Mathematics:</strong> Complex calculations, algebra, calculus, statistics<br>
+                        • <strong>Science:</strong> Physics, chemistry, biology, astronomy<br>
+                        • <strong>Movies & Entertainment:</strong> Films, recommendations, analysis<br>
+                        • <strong>History:</strong> World history, civilizations, historical figures<br>
+                        • <strong>Technology:</strong> Programming, AI, computers, software<br>
+                        • <strong>Sinhala Language:</strong> සිංහල භාෂාවෙන් ප්‍රශ්න ඇසීමට හැකියාව<br><br>
+                        Try asking me anything in English or Sinhala! I'll provide detailed answers with realistic typing animations!
+                    </div>
+                </div>
+            `;
+            
+            // Clear conversation history
+            conversationHistory = [];
+            
+            // Reset any ongoing typing
+            isTyping = false;
+            isPaused = false;
+            if (currentTypingTimeout) {
+                clearTimeout(currentTypingTimeout);
+            }
+            
+            // Reset send button
+            const sendButton = document.getElementById('sendButton');
+            sendButton.innerHTML = '➤';
+            sendButton.classList.remove('pause-button');
+            
+            // Hide typing indicator
+            hideTypingIndicator();
+            
+            // Clear input
+            const input = document.getElementById('chatInput');
+            input.value = '';
+            input.style.height = 'auto';
+            
+            // Scroll to top
+            chatMessages.scrollTop = 0;
+        }
+
+        function getAvailableMessages() {
+            if (!userManager.currentUser) return 0;
+            const limit = currentModel === 'pro' ? 5 : 10;
+            const used = userManager.currentUser.messageUsage[currentModel].count;
+            return limit - used;
+        }
+
+        // Corner Notification Functions
+        function showCornerNotification() {
+            const notification = document.getElementById('cornerNotification');
+            const message = document.getElementById('notificationMessage');
+            
+            const modelName = currentModel === 'flash' ? 'I FEX 1.5' : 'I FEX 2.0';
+            const limit = currentModel === 'pro' ? 5 : 10;
+            const resetTime = userManager.getTimeToReset(currentModel);
+            const resetText = resetTime ? ` Resets in ${resetTime}.` : ' Switch models or wait for reset.';
+            
+            message.textContent = `You've used all ${limit} messages for the ${modelName} model.${resetText}`;
+            
+            notification.classList.remove('hide');
+            notification.classList.add('show');
+            
+            // Auto hide after 10 seconds
+            setTimeout(() => {
+                if (notification.classList.contains('show')) {
+                    hideCornerNotification();
+                }
+            }, 10000);
+        }
+
+        function hideCornerNotification() {
+            const notification = document.getElementById('cornerNotification');
+            notification.classList.remove('show');
+            notification.classList.add('hide');
+        }
+
+        function switchToOtherModel() {
+            const otherModel = currentModel === 'flash' ? 'pro' : 'flash';
+            const otherModelName = otherModel === 'flash' ? 'I FEX 1.5' : 'I FEX 2.0';
+            
+            // Update the dropdown selection
+            document.querySelector('.selected-text').textContent = otherModelName;
+            currentModel = otherModel;
+            
+            if (userManager.currentUser) {
+                userManager.currentUser.currentModel = currentModel;
+                userManager.saveCurrentUser(userManager.currentUser);
+            }
+            
+            updateUsageDisplay();
+            updateInputPlaceholder();
+            hideCornerNotification();
+            
+            // Show a brief success message
+            const notification = document.getElementById('cornerNotification');
+            const message = document.getElementById('notificationMessage');
+            
+            message.textContent = `Switched to ${otherModelName} model. You can continue messaging!`;
+            notification.style.background = 'linear-gradient(135deg, #238636, #2ea043)';
+            notification.classList.remove('hide');
+            notification.classList.add('show');
+            
+            // Reset to error style and hide after 3 seconds
+            setTimeout(() => {
+                notification.style.background = 'linear-gradient(135deg, #da3633, #b91c1c)';
+                hideCornerNotification();
+            }, 3000);
+        }
+
+        // Authentication Functions
+        function showLoading(text = "Loading...") {
+            document.getElementById('loadingText').textContent = text;
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+
+        function showSignup() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('signupForm').style.display = 'block';
+            clearMessages();
+        }
+
+        function showLogin() {
+            document.getElementById('signupForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+            clearMessages();
+        }
+
+        function clearMessages() {
+            document.getElementById('signupError').style.display = 'none';
+            document.getElementById('signupSuccess').style.display = 'none';
+            document.getElementById('loginError').style.display = 'none';
+        }
+
+        function showError(elementId, message) {
+            const errorEl = document.getElementById(elementId);
+            errorEl.textContent = message;
+            errorEl.style.display = 'block';
+        }
+
+        function showSuccess(elementId, message) {
+            const successEl = document.getElementById(elementId);
+            successEl.textContent = message;
+            successEl.style.display = 'block';
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            if (userManager.currentUser) {
+                showChatInterface();
+            } else {
+                showAuthInterface();
+            }
+
+            // Setup form handlers
+            document.getElementById('signupFormElement').addEventListener('submit', handleSignup);
+            document.getElementById('loginFormElement').addEventListener('submit', handleLogin);
+        });
+
+        function handleSignup(e) {
+            e.preventDefault();
+            clearMessages();
+
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+
+            if (!name || !email || !password) {
+                showError('signupError', 'Please fill in all fields');
+                return;
+            }
+
+            if (password.length < 6) {
+                showError('signupError', 'Password must be at least 6 characters');
+                return;
+            }
+
+            try {
+                // Show loading spinner
+                showLoading('Creating your account...');
+                
+                const user = userManager.signup(name, email, password);
+                
+                // Simulate some processing time
+                setTimeout(() => {
+                    hideLoading();
+                    showSuccess('signupSuccess', 'Account created successfully! Redirecting...');
+                    
+                    setTimeout(() => {
+                        showLoading('Setting up your workspace...');
+                        
+                        setTimeout(() => {
+                            userManager.saveCurrentUser(user);
+                            hideLoading();
+                            showChatInterface();
+                        }, 1000);
+                    }, 1500);
+                }, 800);
+                
+            } catch (error) {
+                hideLoading();
+                showError('signupError', error.message);
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            clearMessages();
+
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showError('loginError', 'Please fill in all fields');
+                return;
+            }
+
+            try {
+                // Show loading spinner
+                showLoading('Signing you in...');
+                
+                const user = userManager.login(email, password);
+                
+                // Simulate authentication time
+                setTimeout(() => {
+                    hideLoading();
+                    showLoading('Loading your workspace...');
+                    
+                    setTimeout(() => {
+                        userManager.saveCurrentUser(user);
+                        hideLoading();
+                        showChatInterface();
+                    }, 1000);
+                }, 800);
+                
+            } catch (error) {
+                hideLoading();
+                showError('loginError', error.message);
+            }
+        }
+
+        function showAuthInterface() {
+            document.getElementById('authContainer').style.display = 'flex';
+            document.getElementById('chatContainer').style.display = 'none';
+        }
+
+        function showChatInterface() {
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('chatContainer').style.display = 'flex';
+            
+            initializeChat();
+            initializeDropdown();
+            updateUserDisplay();
+            startResetTimer();
+        }
+
+        function updateUserDisplay() {
+            if (!userManager.currentUser) return;
+
+            const user = userManager.currentUser;
+            const userAvatar = document.getElementById('userAvatar');
+            const userEmail = document.getElementById('userEmail');
+            
+            userAvatar.textContent = userManager.getCurrentUserInitials();
+            userEmail.textContent = user.email;
+            
+            updateUsageDisplay();
+        }
+
+        function updateUsageDisplay() {
+            if (!userManager.currentUser) return;
+
+            const user = userManager.currentUser;
+            const usage = user.messageUsage[currentModel];
+            const limit = currentModel === 'pro' ? 5 : 10;
+            const usagePercent = (usage.count / limit) * 100;
+            
+            document.getElementById('usageFill').style.width = `${usagePercent}%`;
+            document.getElementById('usageText').textContent = `${usage.count} of ${limit} messages used`;
+            
+            const counter = document.getElementById('messageCounter');
+            counter.textContent = `${usage.count}/${limit}`;
+            
+            if (usage.count >= limit) {
+                counter.classList.add('exceeded');
+                counter.classList.remove('warning');
+                
+                const resetTime = userManager.getTimeToReset(currentModel);
+                if (resetTime) {
+                    document.getElementById('resetTimer').textContent = `Resets in: ${resetTime}`;
+                    document.getElementById('resetTimer').style.display = 'block';
+                }
+            } else if (usage.count >= (limit - 2)) {
+                counter.classList.add('warning');
+                counter.classList.remove('exceeded');
+                document.getElementById('resetTimer').style.display = 'none';
+            } else {
+                counter.classList.remove('warning', 'exceeded');
+                document.getElementById('resetTimer').style.display = 'none';
+            }
+        }
+
+        function startResetTimer() {
+            if (resetTimerInterval) {
+                clearInterval(resetTimerInterval);
+            }
+            
+            resetTimerInterval = setInterval(() => {
+                if (userManager.currentUser) {
+                    userManager.checkAndResetLimits(userManager.currentUser);
+                    updateUsageDisplay();
+                }
+            }, 60000); // Check every minute
+        }
+
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('userDropdown');
+            dropdown.classList.toggle('visible');
+        }
+
+        function showAccountSettings() {
+            alert('Account Settings - Feature coming soon!');
+            document.getElementById('userDropdown').classList.remove('visible');
+        }
+
+        function showUsageDetails() {
+            if (!userManager.currentUser) return;
+            
+            const user = userManager.currentUser;
+            const flashUsage = user.messageUsage.flash;
+            const proUsage = user.messageUsage.pro;
+            
+            alert(`Usage Details:\n\nI FEX 1.5: ${flashUsage.count}/10 messages\nI FEX 2.0: ${proUsage.count}/5 messages\n\nLimits reset every 2 hours`);
+            document.getElementById('userDropdown').classList.remove('visible');
+        }
+
+        function logout() {
+            userManager.logout();
+            if (resetTimerInterval) {
+                clearInterval(resetTimerInterval);
+            }
+            document.getElementById('userDropdown').classList.remove('visible');
+            hideCornerNotification(); // Hide notification on logout
+            showAuthInterface();
+            
+            // Reset form fields
+            document.getElementById('signupFormElement').reset();
+            document.getElementById('loginFormElement').reset();
+            clearMessages();
+        }
+
+        function initializeDropdown() {
+            const toggleButton = document.getElementById('dropdown-toggle');
+            const menu = document.getElementById('dropdown-menu');
+            const selectedText = document.querySelector('.selected-text');
+            const menuItems = document.querySelectorAll('.menu-item');
+
+            toggleButton.addEventListener('click', function() {
+                menu.classList.toggle('visible');
+                toggleButton.classList.toggle('active');
+            });
+
+            menuItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const value = this.getAttribute('data-value');
+                    const subtitle = this.querySelector('.item-subtitle').textContent;
+                    
+                    selectedText.textContent = subtitle;
+                    currentModel = value;
+                    
+                    if (userManager.currentUser) {
+                        userManager.currentUser.currentModel = currentModel;
+                        userManager.saveCurrentUser(userManager.currentUser);
+                    }
+                    
+                    updateUsageDisplay();
+                    updateInputPlaceholder();
+                    hideCornerNotification(); // Hide notification when switching models
+                    
+                    menu.classList.remove('visible');
+                    toggleButton.classList.remove('active');
+                });
+            });
+
+            document.addEventListener('click', function(event) {
+                if (!toggleButton.contains(event.target) && !menu.contains(event.target)) {
+                    menu.classList.remove('visible');
+                    toggleButton.classList.remove('active');
+                }
+                
+                if (!document.getElementById('userAvatar').contains(event.target) && 
+                    !document.getElementById('userDropdown').contains(event.target)) {
+                    document.getElementById('userDropdown').classList.remove('visible');
+                }
+            });
+        }
+
+        function initializeChat() {
+            const chatInput = document.getElementById('chatInput');
+            const sendButton = document.getElementById('sendButton');
+            
+            chatInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (!isTyping || isPaused) {
+                        sendMessage();
+                    }
+                }
+            });
+
+            chatInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+            });
+            
+            sendButton.addEventListener('click', handleSendButton);
+            
+            updateInputPlaceholder();
+        }
+
+        function updateInputPlaceholder() {
+            if (!userManager.currentUser) return;
+
+            const input = document.getElementById('chatInput');
+            const usage = userManager.currentUser.messageUsage[currentModel];
+            const limit = currentModel === 'pro' ? 5 : 10;
+            const remaining = limit - usage.count;
+            
+            if (remaining > 0) {
+                input.placeholder = `Ask me anything in English or Sinhala... You have ${remaining} messages remaining!`;
+                input.disabled = false;
+                document.getElementById('sendButton').disabled = false;
+                
+                // Enable quick actions
+                document.querySelectorAll('.quick-action').forEach(action => {
+                    action.classList.remove('disabled');
+                });
+            } else {
+                input.placeholder = "Message limit reached. Wait for reset or switch models.";
+                input.disabled = true;
+                document.getElementById('sendButton').disabled = true;
+                
+                // Disable quick actions
+                document.querySelectorAll('.quick-action').forEach(action => {
+                    action.classList.add('disabled');
+                });
+            }
+        }
+
+        function canSendMessage() {
+            if (!userManager.currentUser) return false;
+            const limit = currentModel === 'pro' ? 5 : 10;
+            return userManager.currentUser.messageUsage[currentModel].count < limit;
+        }
+
+        function handleSendButton() {
+            if (isTyping && !isPaused) {
+                pauseTyping();
+            } else if (isPaused) {
+                resumeTyping();
+            } else {
+                sendMessage();
+            }
+        }
+
+        function pauseTyping() {
+            isPaused = true;
+            const sendButton = document.getElementById('sendButton');
+            sendButton.innerHTML = '▶️';
+            sendButton.classList.add('pause-button');
+            
+            if (currentTypingTimeout) {
+                clearTimeout(currentTypingTimeout);
+            }
+        }
+
+        function resumeTyping() {
+            isPaused = false;
+            const sendButton = document.getElementById('sendButton');
+            sendButton.innerHTML = '⏸️';
+            sendButton.classList.remove('pause-button');
+            
+            continueTyping();
+        }
+
+        function continueTyping() {
+            // Continue typing animation logic
+        }
+
+        function insertQuickAction(text) {
+            if (canSendMessage()) {
+                document.getElementById('chatInput').value = text;
+                document.getElementById('chatInput').focus();
+            }
+        }
+
+        function sendMessage() {
+            if (isTyping || !canSendMessage()) {
+                if (!canSendMessage()) {
+                    if (currentModel === 'pro') {
+                        showBuyProMessage();
+                    } else {
+                        showLimitReachedMessage();
+                        showCornerNotification(); // Show corner notification for flash model
+                    }
+                }
+                return;
+            }
+            
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Update message count
+            userManager.updateMessageCount(currentModel);
+            updateUsageDisplay();
+            updateInputPlaceholder();
+            
+            addMessage(message, 'user');
+            input.value = '';
+            input.style.height = 'auto';
+            
+            const sendButton = document.getElementById('sendButton');
+            sendButton.innerHTML = '⏸️';
+            sendButton.classList.add('pause-button');
+            
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = processMessage(message);
+                typeMessage(response.text, response.math);
+            }, 1500 + Math.random() * 1000);
+        }
+
+        function showBuyProMessage() {
+            const messagesContainer = document.getElementById('chatMessages');
+            
+            // Remove any existing buy pro messages first
+            const existingBuyProMessages = messagesContainer.querySelectorAll('.buy-pro-message');
+            existingBuyProMessages.forEach(msg => msg.remove());
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message buy-pro-message';
+            
+            const resetTime = userManager.getTimeToReset(currentModel);
+            const resetText = resetTime ? ` Free limit resets in ${resetTime}.` : '';
+            
+            messageDiv.innerHTML = `
+                <div class="message-content" style="position: relative; z-index: 1;">
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 1rem;">
+                        <div class="stars-decoration">✨</div>
+                        <strong style="color: white; font-size: 1.5rem; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">UNLOCK UNLIMITED POWER</strong>
+                        <div class="stars-decoration">✨</div>
+                    </div>
+                    <div style="color: rgba(255,255,255,0.95); font-weight: 500; margin-bottom: 1rem; font-size: 1.1rem;">
+                        🚀 You've reached your 5-message limit for I FEX 2.0!
+                    </div>
+                    <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 12px; margin-bottom: 1rem; backdrop-filter: blur(10px);">
+                        <div style="color: white; font-size: 1rem; text-align: left;">
+                            <div style="margin-bottom: 0.5rem;"><strong>🎯 Upgrade to Pro and get:</strong></div>
+                            <div style="margin-left: 1rem;">
+                                • ♾️ <strong>Unlimited messages</strong> on both models<br>
+                                • ⚡ <strong>Priority response speed</strong><br>
+                                • 🎨 <strong>Advanced features</strong> & customization<br>
+                                • 💎 <strong>Premium support</strong><br>
+                                • 🌟 <strong>Early access</strong> to new models
+                            </div>
+                        </div>
+                    </div>
+                    <button class="pro-upgrade-button" onclick="upgradeToPro()">
+                        💳 UPGRADE TO PRO - $9.99/month
+                    </button>
+                    <div style="color: rgba(255,255,255,0.8); font-size: 0.875rem; margin-top: 0.75rem;">
+                        Or switch to I FEX 1.5 for more free messages.${resetText}
+                    </div>
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function upgradeToPro() {
+            // Simulate pro upgrade process
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: linear-gradient(135deg, #10b981, #059669);
+                color: white;
+                padding: 2rem;
+                border-radius: 16px;
+                box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+                z-index: 10001;
+                text-align: center;
+                animation: successPop 0.5s ease-out;
+            `;
+            
+            notification.innerHTML = `
+                <div style="font-size: 3rem; margin-bottom: 1rem;">🎉</div>
+                <h2 style="margin-bottom: 1rem;">Upgrade Feature Coming Soon!</h2>
+                <p style="margin-bottom: 1.5rem; opacity: 0.9;">
+                    We're working on implementing secure payment processing.<br>
+                    You'll be notified when Pro plans are available!
+                </p>
+                <button onclick="this.parentElement.remove()" 
+                        style="background: rgba(255,255,255,0.2); border: none; color: white; 
+                               padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;">
+                    Got it!
+                </button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        function showLimitReachedMessage() {
+            const messagesContainer = document.getElementById('chatMessages');
+            
+            // Remove any existing limit messages first
+            const existingLimitMessages = messagesContainer.querySelectorAll('.limit-reached-message');
+            existingLimitMessages.forEach(msg => msg.remove());
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message limit-reached-message';
+            
+            const resetTime = userManager.getTimeToReset(currentModel);
+            const resetText = resetTime ? ` Try again in ${resetTime}.` : ' Switch to another model or wait for reset.';
+            
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                        <div style="width: 24px; height: 24px; background: #da3633; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 14px;">!</div>
+                        <strong style="color: #da3633; font-size: 18px;">MESSAGE LIMIT REACHED</strong>
+                    </div>
+                    <div style="color: #da3633; font-weight: 500;">
+                        You've used all 10 messages for the ${currentModel === 'flash' ? 'I FEX 1.5' : 'I FEX 2.0'} model.${resetText}
+                    </div>
+                    <div style="margin-top: 10px; padding: 10px; background: rgba(218, 54, 51, 0.1); border-radius: 8px; border: 1px solid #da3633;">
+                        <div style="color: #da3633; font-size: 14px;">
+                            <strong>Options:</strong><br>
+                            • Wait for automatic reset (every 2 hours)<br>
+                            • Switch to the other AI model<br>
+                            • Upgrade to Pro for unlimited messages
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function addMessage(text, sender, mathResult = null) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            let content = `<div class="message-content">${text}</div>`;
+            if (mathResult) {
+                content += `<div class="math-result">📊 ${mathResult}</div>`;
+            }
+            
+            messageDiv.innerHTML = content;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            conversationHistory.push({ sender, message: text, mathResult });
+        }
+
+        function typeMessage(text, mathResult = null) {
+            if (isPaused) return;
+            
+            isTyping = true;
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ai-message';
+            
+            // Generate unique message ID
+            const messageId = 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            messageDiv.dataset.messageId = messageId;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            messageDiv.appendChild(contentDiv);
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            let i = 0;
+            const typingSpeed = 30;
+            
+            function typeWriter() {
+                if (isPaused) return;
+                
+                if (i < text.length) {
+                    if (text.charAt(i) === '<') {
+                        let tagEnd = text.indexOf('>', i);
+                        if (tagEnd !== -1) {
+                            contentDiv.innerHTML = text.slice(0, tagEnd + 1) + '<span class="typing-cursor"></span>';
+                            i = tagEnd + 1;
+                        } else {
+                            contentDiv.innerHTML = text.slice(0, i + 1) + '<span class="typing-cursor"></span>';
+                            i++;
+                        }
+                    } else {
+                        contentDiv.innerHTML = text.slice(0, i + 1) + '<span class="typing-cursor"></span>';
+                        i++;
+                    }
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                    
+                    currentTypingTimeout = setTimeout(typeWriter, typingSpeed + Math.random() * 20);
+                } else {
+                    contentDiv.innerHTML = text;
+                    
+                    if (mathResult) {
+                        const mathDiv = document.createElement('div');
+                        mathDiv.className = 'math-result';
+                        mathDiv.innerHTML = `📊 ${mathResult}`;
+                        messageDiv.appendChild(mathDiv);
+                    }
+                    
+                    // Add action buttons after typing is complete
+                    const actionsDiv = document.createElement('div');
+                    actionsDiv.className = 'message-actions';
+                    actionsDiv.innerHTML = `
+                        <button class="message-action-btn copy" onclick="copyMessage('${messageId}')" title="Copy message">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                        </button>
+                        <button class="message-action-btn positive" onclick="submitFeedback('${messageId}', 'positive')" title="Good response">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+                            </svg>
+                        </button>
+                        <button class="message-action-btn negative" onclick="submitFeedback('${messageId}', 'negative')" title="Poor response">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path>
+                            </svg>
+                        </button>
+                    `;
+                    messageDiv.appendChild(actionsDiv);
+                    
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                    
+                    const sendButton = document.getElementById('sendButton');
+                    sendButton.innerHTML = '➤';
+                    sendButton.classList.remove('pause-button');
+                    isTyping = false;
+                    isPaused = false;
+                    
+                    // Store in conversation history with messageId
+                    conversationHistory.push({ 
+                        sender: 'ai', 
+                        message: text, 
+                        mathResult, 
+                        messageId: messageId 
+                    });
+                }
+            }
+            
+            typeWriter();
+        }
+
+        function showTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'block';
+            document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'none';
+        }
+
+        function processMessage(message) {
+            const lowerMessage = message.toLowerCase().trim();
+            const language = detectLanguage(message);
+            
+            // Math evaluation first
+            const mathResult = evaluateMathExpression(message);
+            if (mathResult !== null) {
+                return {
+                    text: `I'll solve this mathematical expression for you! <br><br>The expression <span class="math-expression">${message}</span> evaluates to:`,
+                    math: mathResult
+                };
+            }
+
+            // Language-specific responses
+            if (language === 'sinhala') {
+                return processSinhalaMessage(message, lowerMessage);
+            } else {
+                return processEnglishMessage(message, lowerMessage);
+            }
+        }
+
+        function processSinhalaMessage(message, lowerMessage) {
+            // Sinhala language processing
+            if (lowerMessage.includes('ක්වොන්ටම්') || lowerMessage.includes('කොන්ටම්')) {
+                return { text: knowledgeBase.sinhala.science['ක්වොන්ටම් යාන්ත්‍රික විද්‍යාව'] };
+            }
+            
+            if (lowerMessage.includes('කෘත්‍රිම බුද්ධිය') || lowerMessage.includes('කෘතිම බුදධිය')) {
+                return { text: knowledgeBase.sinhala.science['කෘත්‍රිම බුද්ධිය'] };
+            }
+            
+            if (lowerMessage.includes('ජෛව විවිධත්වය') || lowerMessage.includes('ජීව විවිධත්වය')) {
+                return { text: knowledgeBase.sinhala.science['ජෛව විවිධත්වය'] };
+            }
+            
+            if (lowerMessage.includes('දෙවන ලෝක යුද්ධය') || lowerMessage.includes('2 වන ලෝක යුද්ධය')) {
+                return { text: knowledgeBase.sinhala.history['දෙවන ලෝක යුද්ධය'] };
+            }
+            
+            if (lowerMessage.includes('ශ්‍රී ලංකා ඉතිහාසය') || lowerMessage.includes('ලංකා ඉතිහාසය')) {
+                return { text: knowledgeBase.sinhala.history['ශ්‍රී ලංකා ඉතිහාසය'] };
+            }
+            
+            if (lowerMessage.includes('සිංහල සංස්කෘතිය') || lowerMessage.includes('සිංහල සම්ප්‍රදාය')) {
+                return { text: knowledgeBase.sinhala.culture['සිංහල සංස්කෘතිය'] };
+            }
+            
+            if (lowerMessage.includes('ආයුබෝවන්') || lowerMessage.includes('හලෝ')) {
+                return { 
+                    text: `<div class="sinhala-text">ආයුබෝවන් ${userManager.currentUser.name.split(' ')[0]}! මම ඔබගේ සම්පූර්ණ AI සහායකයා වන අතර විද්‍යාව, ඉතිහාසය, තාක්ෂණය, ගණිතය සහ තවත් බොහෝ ක්ෂේත්‍ර ගැන දැනුම සමඟ සූදානම්ව සිටිමි. අද ඔබ කුමක් ගවේෂණය කිරීමට කැමතිද?</div>` 
+                };
+            }
+            
+            if (lowerMessage.includes('ගණිතය') || lowerMessage.includes('ගණන්')) {
+                return { 
+                    text: `<div class="sinhala-text">🧮 **ගණිතය** - මට ඔබට උදව් කළ හැකි ගණිත ක්ෂේත්‍ර:<br><br>• **මූලික ගණිතය:** එකතු කිරීම, අඩු කිරීම, ගුණ කිරීම, බෙදීම<br>• **වීජ ගණිතය:** සමීකරණ, අසමිකා<br>• **ජ්‍යාමිතිය:** ත්‍රිකෝණමිතිය, ක්ෂේත්‍රපල, පරිමාව<br>• **කැල්කියුලස්:** අවකලනය, සමාකලනය<br>• **සංඛ්‍යාලේඛන:** ගණන් කිරීම, සම්භාවිතා<br><br>ඔබේ ගණිත ප්‍රශ්නය මට අසන්න!</div>` 
+                };
+            }
+            
+            // Default Sinhala response
+            return { 
+                text: `<div class="sinhala-text">ඔබේ "${message}" ප්‍රශ්නයට උදව් වීමට මට සතුටුයි! මගේ දැනුම විද්‍යාව, ඉතිහාසය, ගණිතය, තාක්ෂණය සහ බොහෝ ක්ෂේත්‍ර ආවරණය කරයි. කරුණාකර ඔබේ ප්‍රශ්නය වඩා පැහැදිලිව කියන්න හෝ වෙනත් ආකාරයකින් අසන්න. මම ඔබට විස්තරාත්මක, සම්පූර්ණ පිළිතුරු ලබා දීමට මෙතනයි!</div>` 
+            };
+        }
+
+        function processEnglishMessage(message, lowerMessage) {
+            // English language processing
+            if (lowerMessage.includes('quantum') || lowerMessage.includes('quantum mechanics')) {
+                return { text: knowledgeBase.english.science['quantum mechanics'] };
+            }
+            
+            if (lowerMessage.includes('artificial intelligence') || lowerMessage.includes('machine learning') || (lowerMessage.includes('ai') && !lowerMessage.includes('air'))) {
+                return { text: knowledgeBase.english.science['artificial intelligence'] };
+            }
+
+            if (lowerMessage.includes('biodiversity') || lowerMessage.includes('what is biodiversity') || lowerMessage.includes('biological diversity')) {
+                return { text: knowledgeBase.english.science.biodiversity };
+            }
+
+            if (lowerMessage.includes('sci-fi') || lowerMessage.includes('science fiction')) {
+                return { text: `🎬 **Science Fiction Movie Recommendations:**<br><br><strong>Classics:</strong><br>• 2001: A Space Odyssey (1968) - Kubrick's masterpiece<br>• Blade Runner (1982) - Cyberpunk noir<br>• Alien (1979) - Horror/sci-fi in space<br>• Star Wars (1977) - Space opera epic<br><br><strong>Modern Masterpieces:</strong><br>• Interstellar (2014) - Christopher Nolan's space epic<br>• Arrival (2016) - Intelligent first contact<br>• Ex Machina (2014) - AI consciousness thriller<br>• The Matrix (1999) - Reality-bending philosophy<br><br><strong>Recent Gems:</strong><br>• Dune (2021) - Epic adaptation<br>• Everything Everywhere All at Once (2022) - Multiverse drama<br>• Annihilation (2018) - Mind-bending horror` };
+            }
+            
+            if (lowerMessage.includes('world war 2') || lowerMessage.includes('wwii')) {
+                return { text: knowledgeBase.english.history['world war 2'] };
+            }
+            
+            if (lowerMessage.includes('hello') || lowerMessage.includes('hi') || lowerMessage.includes('hey')) {
+                return { text: `Hello ${userManager.currentUser.name.split(' ')[0]}! I'm your comprehensive AI assistant ready to help with science, history, technology, mathematics, and much more in both English and Sinhala. What would you like to explore today?` };
+            }
+            
+            if (lowerMessage.includes('bye') || lowerMessage.includes('goodbye')) {
+                return { text: `Goodbye ${userManager.currentUser.name.split(' ')[0]}! It's been wonderful sharing knowledge with you in both languages. Feel free to return anytime with more questions. Have a great day!` };
+            }
+            
+            if (lowerMessage.includes('help') || lowerMessage.includes('what can you do')) {
+                return { text: `🤝 **I can help with comprehensive answers on:**<br><br>📊 **Mathematics:** Calculations, algebra, calculus, statistics<br>🔬 **Science:** Physics, chemistry, biology, astronomy<br>🎬 **Movies:** Film analysis, recommendations, history<br>📚 **History:** World events, civilizations, figures<br>🌍 **Geography:** Countries, cultures, climate<br>💻 **Technology:** Programming, AI, software<br>📖 **Literature:** Books, authors, analysis<br>⚕️ **Health:** Medical concepts, wellness<br>💼 **Business:** Economics, finance, strategy<br>🇱🇰 **Sinhala Language:** සිංහල භාෂාවෙන් ප්‍රශ්න සහ පිළිතුරු<br><br>Just ask me anything you're curious about in English or Sinhala!` };
+            }
+            
+            return { text: `I'd be happy to help with "${message}"! I have extensive knowledge across science, history, movies, mathematics, technology, and more in both English and Sinhala. Could you provide a bit more context or try rephrasing your question? I'm here to give you detailed, comprehensive answers!` };
+        }
+
+        function evaluateMathExpression(expression) {
+            try {
+                let cleanExpr = expression
+                    .replace(/[×x]/g, '*')
+                    .replace(/÷/g, '/')
+                    .replace(/\s+/g, '');
+                
+                const basicMathRegex = /^[\d\+\-\*/\(\)\.\s]+$/;
+                if (basicMathRegex.test(cleanExpr)) {
+                    const result = Function(`"use strict"; return (${cleanExpr})`)();
+                    if (typeof result === 'number' && !isNaN(result)) {
+                        return formatNumber(result);
+                    }
+                }
+                
+                cleanExpr = cleanExpr
+                    .replace(/sqrt\(/g, 'Math.sqrt(')
+                    .replace(/sin\(/g, 'Math.sin(')
+                    .replace(/cos\(/g, 'Math.cos(')
+                    .replace(/tan\(/g, 'Math.tan(')
+                    .replace(/log\(/g, 'Math.log10(')
+                    .replace(/ln\(/g, 'Math.log(')
+                    .replace(/abs\(/g, 'Math.abs(')
+                    .replace(/\^/g, '**');
+                
+                const functionMathRegex = /^[\d\+\-\*/\(\)\.\sMath]+$/;
+                if (functionMathRegex.test(cleanExpr)) {
+                    const result = Function(`"use strict"; return (${cleanExpr})`)();
+                    if (typeof result === 'number' && !isNaN(result)) {
+                        return formatNumber(result);
+                    }
+                }
+            } catch (e) {
+                // Not a valid math expression
+            }
+            return null;
+        }
+
+        function formatNumber(num) {
+            if (Number.isInteger(num)) {
+                return num.toLocaleString();
+            } else {
+                return parseFloat(num.toFixed(10)).toString();
+            }
+        }
+
+        // Development helper - reset all user data
+        function resetAllData() {
+            localStorage.removeItem('knox_users');
+            localStorage.removeItem('knox_current_user');
+            location.reload();
+        }
+
+        // Expose for debugging
+        window.resetAllData = resetAllData;
+    </script>
+</body>
+</html>
